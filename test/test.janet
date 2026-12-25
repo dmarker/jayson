@@ -1,4 +1,4 @@
-(use /src/jayson)
+(use jayson)
 (import spork/json)
 (use judge)
 

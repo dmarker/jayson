@@ -1,0 +1,15 @@
+# TODO put :tag for each dep!
+# right now its pointing at my repo...
+@{:version "0.0.1.20231026"
+  :name "jayson"
+  :description "JSON encoder and decoder in pure Janet"
+  :author "Caleb Figgers"
+  :license "MIT"
+  :url "https://github.com/cfiggers/jayson"
+  :repo "git+https://github.com/cfiggers/jayson"
+  :test-dependencies [{:name "judge"
+                       :url "https://github.com/dmarker/judge"
+                       :tag "630d5446b21598aad7c1421001f285eff5fa3fa2"}
+                      {:name "spork"
+                       :url "https://github.com/janet-lang/spork"
+                       :tag "c55a6f242bee5d22e8d8448905ef2d166bdfa913"}]}

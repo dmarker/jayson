@@ -2,3 +2,5 @@
 .lsp
 .vscode
 build
+venv
+_build
