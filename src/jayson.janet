@@ -98,18 +98,17 @@
                           (string/format "\\u%04X" (first $))))
      :backslash  (/ (<- "\\") "\\\\")
      :quote      (/ (<- "\"") "\\\"")
-     :main       (+ (some (+ :0to31 :backslash :quote :one-byte :multi-byte)) -1)}))
+     :main       (some (+ :0to31 :backslash :quote :one-byte :multi-byte))}))
 
-(defn- encodeone [x depth]
+(defn- encodeone [encoder x depth]
   (if (> depth 1024) (error "recurred too deeply"))
   (cond
     (= x :json/null) "null"
-    (= x nil) "null"
     (bytes? x) (string "\"" (string/join (peg/match bytes->utf-8 x)) "\"")
-    (indexed? x) (string "[" (string/join (map |(encodeone $ (inc depth)) x) ",") "]")
+    (indexed? x) (string "[" (string/join (map |(encodeone encoder $ (inc depth)) x) ",") "]")
     (dictionary? x) (string "{" (string/join
                                  (seq [[k v] :in (pairs x)]
-                                   (string "\"" (string/join (peg/match bytes->utf-8 k)) "\"" ":" (encodeone v (inc depth)))) ",") "}")
+                                   (string (encodeone encoder k (inc depth)) ":" (encodeone encoder v (inc depth)))) ",") "}")
     (case (type x)
       :nil "null"
       :boolean (string x)
@@ -118,12 +117,17 @@
 
 (defn encode 
   `` 
-  Encodes a janet value in JSON (utf-8). If `buf` is provided, the formated 
-  JSON is append to `buf` instead of a new buffer. Returns the modifed buffer.
+  Encodes a janet value in JSON (utf-8). `tab` and `newline` are optional byte sequence which are used 
+  to format the output JSON. If `buf` is provided, the formated JSON is append to `buf` instead of a new buffer.
+  Returns the modifed buffer.
   ``
-  [x &opt buf]
+  [x &opt tab newline buf]
   
-  (letv [ret (encodeone x 0)]
+  (letv [encoder {:indent 0
+                  :buffer @""
+                  :tab tab
+                  :newline newline}
+         ret (encodeone encoder x 0)]
         (if (and buf (buffer? buf))
           (buffer/push ret)
           (thaw ret))))
